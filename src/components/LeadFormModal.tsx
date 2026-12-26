@@ -49,11 +49,12 @@ function isValidEmail(value: string): boolean {
 
   return /^[a-z]{2,}$/.test(labels[labels.length - 1]);
 }
-/** Indian mobile: optional +91, then a 10-digit number starting 6-9. */
-const PHONE_PATTERN = /^(\+91)?[6-9]\d{9}$/;
+/** Exactly 10 numeric digits. No check on the leading digit, operator, or whether the number is active/genuine. */
+const PHONE_PATTERN = /^\d{10}$/;
 
 function isValidPhone(value: string): boolean {
-  // Allow spaces and hyphens in formatting, e.g. "+91 98765-43210".
+  // Spaces and hyphens are allowed as formatting only; what remains must be
+  // exactly 10 digits (so "+91 ..." or 11 digits is rejected).
   return PHONE_PATTERN.test(value.replace(/[\s-]/g, ''));
 }
 
@@ -98,8 +99,7 @@ export default function LeadFormModal({ lead, onClose, onSubmit }: LeadFormModal
         nextErrors.email = 'Enter a valid email address (e.g. name@example.com).';
       }
       if (trimmedPhone && !isValidPhone(trimmedPhone)) {
-        nextErrors.phone =
-          'Enter a valid Indian 10-digit phone number (optional +91).';
+        nextErrors.phone = 'Enter a phone number with exactly 10 digits.';
       }
     }
 
@@ -184,6 +184,8 @@ export default function LeadFormModal({ lead, onClose, onSubmit }: LeadFormModal
             <input
               id="lead-phone"
               type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
               aria-invalid={Boolean(errors.phone || errors.contact)}
               className={inputClass}
               value={phone}
